@@ -4,6 +4,7 @@ import concurrent.futures
 import datetime
 import json
 import re
+import shutil
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -70,7 +71,13 @@ def main():
             'border-bottom:1px solid var(--line,#27303d)">GitHub Pages · Lesekopi oppdatert ' +
             stamp + ' · <a style="color:inherit" href="' + BASE +
             '">Original / reserve</a></aside>')
+    note = note.replace('</aside>', ' · <a style="font-weight:bold;color:#69b5ff" href="./intraday/">Intraday Lab</a></aside>')
     html = html.replace("<body>", "<body>" + note, 1)
+    lab = OUT / 'intraday'
+    lab.mkdir(exist_ok=True)
+    shutil.copyfile('intraday.html', lab / 'index.html')
+    if Path('intraday-summary.json').is_file():
+        shutil.copyfile('intraday-summary.json', lab / 'summary.json')
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").touch()
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
