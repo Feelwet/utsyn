@@ -71,11 +71,14 @@ def main():
             'border-bottom:1px solid var(--line,#27303d)">GitHub Pages · Lesekopi oppdatert ' +
             stamp + ' · <a style="color:inherit" href="' + BASE +
             '">Original / reserve</a></aside>')
-    note = note.replace('</aside>', ' · <a style="font-weight:bold;color:#69b5ff" href="./intraday/">Intraday Lab</a></aside>')
+    note = note.replace('</aside>', ' · <a style="font-weight:bold;color:#69b5ff" href="./intraday/">Intraday Lab</a> · <a style="font-weight:bold;color:#69b5ff" href="./hedge/">Hedge Lab</a></aside>')
     html = html.replace("<body>", "<body>" + note, 1)
     lab = OUT / 'intraday'
     lab.mkdir(exist_ok=True)
     shutil.copyfile('intraday.html', lab / 'index.html')
+    hedge = OUT / 'hedge'
+    hedge.mkdir(exist_ok=True)
+    shutil.copyfile('hedge.html', hedge / 'index.html')
     if Path('intraday-summary.json').is_file():
         shutil.copyfile('intraday-summary.json', lab / 'summary.json')
     (OUT / "index.html").write_text(html, encoding="utf-8")
