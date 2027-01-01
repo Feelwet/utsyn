@@ -1,0 +1,145 @@
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Intraday Lab · Utsyn</title><style>
+:root{color-scheme:dark;--bg:#0b111a;--panel:#131e2c;--text:#e4ebf3;--sub:#a9b9cc;--line:#2b3b4e;--blue:#69b5ff;--good:#76d9bc;--warn:#ffd58f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main{max-width:1320px;margin:auto;padding:24px}a{color:var(--blue)}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;line-height:1.1;margin:12px 0}h2{margin:0 0 14px;font-size:21px}.eyebrow{font-size:14px;font-weight:700;color:var(--blue);letter-spacing:.08em}.sub,.help{color:var(--sub)}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.grid .card{margin:0}label{display:block;font-weight:600;margin:10px 0 6px}input,select,button{font:inherit;color:var(--text);background:#0e1824;border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}button{cursor:pointer;font-weight:650}button.primary{background:#2368a7;border-color:#65b5ff}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--sub)}.warn{color:var(--warn)}.ok{color:var(--good)}.pill{display:inline-block;padding:5px 10px;border-radius:100px;border:1px solid var(--line);color:var(--sub);font-size:14px}.empty{padding:22px;border:1px dashed var(--line);border-radius:8px;text-align:center;color:var(--sub)}canvas{width:100%;height:280px;display:block}.muted{font-size:14px;color:var(--sub)}details{margin:8px 0}summary{cursor:pointer;font-weight:600}footer{margin:30px 0;color:var(--sub)}@media(max-width:600px){main{padding:14px}.card{padding:14px}.row>*{width:100%}canvas{height:230px}}
+</style><main><nav><a href="../">Utsyn</a> / Intraday Lab</nav><p class="eyebrow">UTSYN · STRATEGILABORATORIUM</p><h1>Intraday Lab</h1><p class="sub">Én dataserie, seks frosne regelsett. Sammenlign hvilke filtre som faktisk tilfører verdi, uten å risikere ekte kapital.</p><span class="pill">SPY · 5 minutter · v1.0</span> <span class="pill">Kun simulering</span> <span class="pill">Ingen tilkobling til papirfondet</span>
+<section class="card"><h2>Publiserte forskningsresultater</h2><p id="published" class="help">Ingen publiserte verifiserte resultater ennå.</p><label for="summaryFile">Importer en avledet resultatsammendragfil (JSON)</label><input id="summaryFile" type="file" accept=".json,application/json"><div id="summary"></div></section><section class="card"><h2>1. Hent inn markedsdata</h2><div class="grid"><div><label for="file">SPY OHLCV (CSV)</label><input id="file" type="file" accept=".csv,text/csv"><p class="muted">Tidsstempel ved start av 5-minutters bar, amerikansk østtid (New York). Kolonnene <code>date,time,open,high,low,close,volume</code> eller <code>datetime_et,open,high,low,close,volume</code>. Valgfritt: <code>vix</code> (samtidig, kjent før signal), <code>session_close</code> (13:00/16:00).</p><a href="https://trading-commodity.com/download/spy/" target="_blank" rel="noreferrer">Hent 5-minutters SPY-data</a> · <a href="https://trading-commodity.com/terms/" target="_blank" rel="noreferrer">Vilkår og kreditering</a> · <button id="template">CSV-mal</button></div><div><label for="cut">Startdato for holdout (låses før test)</label><input type="date" id="cut" value="2026-01-04"><label for="part">Resultatperiode</label><select id="part"><option value="test">Holdout: fra startdato</option><option value="train">Utvikling: før startdato</option><option value="all">Alle dager</option></select><p class="muted">20 komplette tidligere økter trengs til RVOL. Manglende VIX gir ikke et gratis filterpass. Ikke optimaliser grensene etter resultat.</p><button class="primary" id="run" disabled>Kjør seks parallelle tester</button></div></div><p id="status" role="status" class="warn">Ingen markedsdata lastet. Ingen beregnede resultater.</p><p class="muted">Data importeres og beregnes lokalt i nettleseren. Ikke last opp lisensbegrensede rådata til repoet. Full, regelmessig økt kreves; merk halvdag med session_close hvis avvik. Kjente planlagte halvdager gjenkjennes, men kontroller børsens kalender og dataserie.</p></section>
+<section class="card"><h2>2. Sammenlign parallelle strategier</h2><div id="result" class="empty">Velg CSV for å kjøre en reell beregning. Null handler er ikke det samme som manglende data.</div><canvas id="chart" hidden aria-label="Simulerte egenkapitalkurver"></canvas><p id="legend" class="muted"></p><div class="row"><button id="export" disabled>Eksporter resultater og handelslogg</button><button id="save" disabled>Lagre kjøring i lokal journal</button></div></section>
+<section class="card"><h2>3. Handelslogg og filtrerte signaler</h2><label for="rule">Regelsett</label><select id="rule"></select><div class="scroll" id="trades"><p class="help">Ingen kjøring ennå.</p></div><details><summary>Se avviste signaler (inkl. manglende data)</summary><div class="scroll" id="skips"></div></details></section>
+<section class="card"><h2>4. Frosne hypoteser</h2><p>Felles modell: 09:30–10:00 ET åpningsintervall; to påfølgende lukkede 5-minutters bars over/under intervallet bekrefter nytt brudd. Inngang neste bar ved åpningskurs (hvis fortsatt utenfor intervallet), senest før 14:00 ET og før siste bar; maks én handel per strategi per økt. Ingen nye forsøk på samme vedvarende brudd. Stop ved motsatt intervallgrense, ved kursgap fylles ved dårligere åpningskurs. Steng neste bar ved lukking tilbake i intervallet, ellers ved åpningen på siste 5-minutters bar. 5 bp kostnad per side, 100 % hypotetisk nominell, ingen belåning. Underliggende SPY-pris, IKKE opsjons-P&amp;L; short er teoretisk og inkluderer ikke lånekostnad. R-multippel bruker initial stoppris; stop kan overskrides.</p><div class="grid">
+<div class="card"><strong>A · ORB-1.0</strong><p class="sub">Enkel breakout uten filtre. Sammenligningsgrunnlag.</p></div>
+<div class="card"><strong>B · RVOL-1.0</strong><p class="sub">Kumulativt øktvolum / snitt ved samme klokkeslett de siste 20 komplette øktene ≥ 1,0.</p></div>
+<div class="card"><strong>C · PUT-1.0</strong><p class="sub">Avvis short hvis VIX &lt;18,25 OG RVOL &lt;1,0. Avvis short hvis en av variablene mangler; long krever ikke disse.</p></div>
+<div class="card"><strong>D · GATEVWAP-1.0</strong><p class="sub">Kombiner asymmetrisk PUT-filter og VWAP.</p></div>
+<div class="card"><strong>E · VWAP-1.0</strong><p class="sub">Long over og short under volumvektet typisk pris siden åpning.</p></div>
+<div class="card"><strong>F · ALL-1.0</strong><p class="sub">B, C og E (C er redundant når B allerede krever RVOL ≥1; F måler derfor B + E). Signalene kjøres på identisk tidsserie og kostnad.</p></div></div><p class="muted">30 minutters åpningsintervall og øvrige ORB-regler er Utsyns egen forhåndsdefinerte hypotese, ikke en kopi av IncomeSharks' lukkede kode. <a href="https://www.tradingview.com/script/yns00eLW-January-Shark-SPY-Auto-Trader/">Original indikator</a> · <a href="https://claude.ai/artifact/EHdX1KQCVRvYN347LqFvvH#210d80e8-45a0">Original guide</a> · <a href="https://www.cboe.com/tradable_products/vix/faqs">VIX</a> · <a href="https://www.tradingview.com/support/solutions/43000705489-relative-volume-at-time/">RVOL</a>.</p></section>
+<section class="card"><h2>5. Forskningsjournal (på denne enheten)</h2><p>Oppbevar resultater med dato, variantversjon, datasignatur og holdout. Nye regler skal få ny versjon. 100+ handler og flere markedsregimer er ønskelig; ikke konkluder fra kort utvalg. Egenkapitalkurve viser sammensatt avkastning; benchmark viser SPY long fra øktåpning til siste bars åpning med samme kostnad per økt.</p><div id="journal"></div><button id="journalExport">Eksporter journal</button></section><footer>Forskningsverktøy, ikke investeringsråd. Ingen brokerforbindelse, ekte ordre eller endringer i Utsyns papirfond.</footer></main><script>
+const RULES=[
+{id:"ORB-1.0",name:"A · ORB",r:false,v:false,w:false},
+{id:"RVOL-1.0",name:"B · ORB + RVOL",r:true,v:false,w:false},
+{id:"PUT-1.0",name:"C · ORB + PUT-filter",r:false,v:true,w:false},
+{id:"GATEVWAP-1.0",name:"D · ORB + PUT + VWAP",r:false,v:true,w:true},
+{id:"VWAP-1.0",name:"E · ORB + VWAP",r:false,v:false,w:true},
+{id:"ALL-1.0",name:"F · ORB + alle filtre",r:true,v:true,w:true}];
+const cost=.0005; // 5 bps each side
+const m=t=>+t.slice(0,2)*60 + +t.slice(3,5);
+const num=x=>x==null||x.trim()===""?null:Number(x.trim());
+function parseCSV(txt){
+ const lines=txt.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+ const headers=lines.shift().split(",").map(s=>s.trim().toLowerCase());
+ const need=["date","time","open","high","low","close","volume"];
+ if(headers.includes("datetime_et")){need.splice(0,2,"datetime_et");}
+ if(!need.every(k=>headers.includes(k)))throw Error("CSV må ha kolonnene: "+need.join(", "));
+ let map=new Map(), rejected=[], rows=0;
+ for(const [i,line] of lines.entries()){
+  if(!line.trim())continue;
+  const cells=line.split(",");const x=Object.fromEntries(headers.map((h,j)=>[h,(cells[j]||"").trim()]));
+  if(x.datetime_et){const z=x.datetime_et.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::00)?(?:[+-]\d{2}:?\d{2})?$/);if(!z)throw Error("datetime_et må være tidsstempel i New York");x.date=z[1];x.time=z[2];}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(x.date)||!/^\d{2}:\d{2}$/.test(x.time))throw Error("Ugyldig dato/tid på linje "+(i+2));
+  const t=m(x.time),dt=new Date(x.date+"T12:00:00Z"),mo=dt.getUTCMonth()+1,day=dt.getUTCDate(),wd=dt.getUTCDay();
+  const early= (mo===11&&wd===5&&day>=23&&day<=29)||(mo===12&&day===24&&wd>=1&&wd<=5)||(mo===7&&day===3&&wd>=1&&wd<=5);
+  const session=x.session_close||(early?"13:00":"16:00");
+  if(!["16:00","13:00"].includes(session))throw Error("session_close må være 16:00 eller 13:00.");
+  if(t<570||t>=m(session))continue;
+  if(t%5!==0)throw Error("Ikke 5-minutters intervall.");
+  const b={date:x.date,time:x.time,t,o:num(x.open),h:num(x.high),l:num(x.low),c:num(x.close),v:num(x.volume),vix:num(x.vix),session};
+  if([b.o,b.h,b.l,b.c].some(n=>!Number.isFinite(n)||n<=0)||!Number.isFinite(b.v)||b.v<0||b.h<Math.max(b.o,b.c,b.l)||b.l>Math.min(b.o,b.c))throw Error("Ugyldig OHLCV linje "+(i+2));
+  if(b.vix!==null&&(!Number.isFinite(b.vix)||b.vix<=0))throw Error("Ugyldig VIX linje "+(i+2));
+  if(!map.has(b.date))map.set(b.date,[]);
+  map.get(b.date).push(b);rows++;
+ }
+ const days=[];for(const [date,bs] of [...map.entries()].sort()){
+  bs.sort((a,b)=>a.t-b.t);
+  const end=m(bs[0].session),n=(end-570)/5;
+  if(bs.length!==n||bs.some((b,i)=>b.t!==570+i*5||b.session!==bs[0].session)){rejected.push(date+" (mangelfull/duplikat)");continue;}
+  let cum=0, pv=0;
+  for(const b of bs){cum+=b.v;pv+=b.v*(b.h+b.l+b.c)/3;b.cum=cum;b.vwap=cum>0?pv/cum:null;}
+  days.push({date,bs,end});
+ }
+ return {days,rejected,rows};
+}
+function signals(days,i){
+ const {bs,end,date}=days[i],range=bs.slice(0,6),hi=Math.max(...range.map(b=>b.h)),lo=Math.min(...range.map(b=>b.l));
+ const list=[];
+ for(let j=7;j<bs.length-1;j++){
+  const b=bs[j],p=bs[j-1],next=bs[j+1],cutoff=Math.min(840,end-5);
+  if(next.t>=cutoff)break;
+  let dir=(b.c>hi&&p.c>hi)?1:(b.c<lo&&p.c<lo)?-1:0;if(!dir)continue;
+  // One candidate per breakout episode, only fresh confirmation
+  const q=bs[j-2];if(q&&((dir>0&&q.t>=600&&q.c>hi)||(dir<0&&q.t>=600&&q.c<lo)))continue;
+  const hist=days.slice(Math.max(0,i-20),i).map(d=>d.bs.find(p=>p.t===b.t)?.cum);
+  const avg=hist.length===20&&hist.every(Number.isFinite)?hist.reduce((a,v)=>a+v,0)/20:null;
+  const rvol=avg>0?b.cum/avg:null;
+  list.push({j,dir,hi,lo,rvol,vix:b.vix,vwap:b.vwap,signal:b.time});
+ }
+ return list;
+}
+function skip(s,rule,b){
+ if(rule.r&&s.rvol===null)return "RVOL mangler";
+ if(rule.r&&s.rvol<1)return "RVOL < 1";
+ if(rule.v&&s.dir===-1){
+  if(s.vix===null||s.rvol===null)return "VIX/RVOL mangler";
+  if(s.vix<18.25&&s.rvol<1)return "Lav VIX og RVOL";
+ }
+ if(rule.w&&(s.vwap===null||s.dir*(b.c-s.vwap)<=0))return "VWAP ikke bekreftet";
+ return "";
+}
+function trade(day,s){
+ const {bs,date}=day;const entry=bs[s.j+1],p=entry.o,stop=s.dir>0?s.lo:s.hi;
+ // If next open already back in OR, do not fill.
+ if(s.dir>0?p<=s.hi:p>=s.lo)return null;
+ let exit,price,reason;
+ for(let j=s.j+1;j<bs.length;j++){
+  const b=bs[j];
+  if(j===bs.length-1){exit=b;price=b.o;reason="Slutt før stenging";break;}
+  if(s.dir>0?b.l<=stop:b.h>=stop){exit=b;price=s.dir>0?Math.min(stop,b.o):Math.max(stop,b.o);reason="Stop";break;}
+  if(s.dir>0?b.c<s.hi:b.c>s.lo){exit=bs[j+1];price=exit.o;reason="Tilbake i intervallet";break;}
+ }
+ const gross=s.dir*(price-p)/p;
+ const fee=cost*(1+price/p),ret=gross-fee;
+ return {date,dir:s.dir===1?"Long":"Short",signal:s.signal,entry:entry.time,exit:exit.time,p,price,ret,gross,fee,r:ret/Math.abs((p-stop)/p),rvol:s.rvol,vix:s.vix,reason};
+}
+function run(days,rule){
+ let trades=[],skips=[],daily=[];
+ for(let i=0;i<days.length;i++){
+  const d=days[i],sig=signals(days,i);let got=null;
+  for(const s of sig){let why=skip(s,rule,d.bs[s.j]);if(why){skips.push({date:d.date,time:s.signal,reason:why});continue;}
+   const t=trade(d,s);if(!t){skips.push({date:d.date,time:s.signal,reason:"Gap inn i intervallet"});continue;}
+   got=t;trades.push(t);break;
+  }
+  if(!sig.length)skips.push({date:d.date,time:"",reason:"Ingen signal"});
+  daily.push({date:d.date,ret:got?.ret||0,benchmark:(d.bs.at(-1).o/d.bs[0].o-1)-cost*(1+d.bs.at(-1).o/d.bs[0].o)});
+ }
+ return {rule,trades,skips,daily};
+}
+function metrics(r,cut,part){
+ const sel=x=>part==="all"||part==="train"&&x.date<cut||part==="test"&&x.date>=cut;
+ const ts=r.trades.filter(sel), ds=r.daily.filter(sel);
+ let eq=1,peak=1,dd=0,bm=1,curve=[];
+ for(const d of ds){eq*=1+d.ret;bm*=1+d.benchmark;peak=Math.max(peak,eq);dd=Math.min(dd,eq/peak-1);curve.push({date:d.date,eq});}
+ const wins=ts.filter(t=>t.ret>0),loss=ts.filter(t=>t.ret<0),sum=a=>a.reduce((s,t)=>s+t.ret,0);
+ return {n:ts.length,long:ts.filter(t=>t.dir==="Long").length,short:ts.filter(t=>t.dir==="Short").length,days:ds.length,skip:r.skips.filter(sel).length,net:eq-1,bm:bm-1,win:ts.length?wins.length/ts.length:null,expect:ts.length?sum(ts)/ts.length:null,pf:loss.length?sum(wins)/-sum(loss):wins.length?Infinity:null,dd,winAvg:wins.length?sum(wins)/wins.length:null,lossAvg:loss.length?sum(loss)/loss.length:null,curve};
+}
+
+const el=id=>document.getElementById(id);
+let raw="",data=null,results=[],signature="",savedPart="";
+const fmt=n=>n===null||!Number.isFinite(n)?n===Infinity?"∞":"–":(100*n).toFixed(2)+" %",nfmt=n=>n===null||!Number.isFinite(n)?n===Infinity?"∞":"–":n.toFixed(2);
+const money=n=>n.toFixed(2);
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function tbl(headers,rows){return "<table><thead><tr>"+headers.map(x=>"<th>"+safe(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+safe(x)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";}
+function download(name,obj,type="application/json"){const url=URL.createObjectURL(new Blob([typeof obj==="string"?obj:JSON.stringify(obj,null,2)],{type}));let a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+el("template").onclick=()=>download("utsyn-mal.csv","date,time,open,high,low,close,volume,vix,session_close\n","text/csv");
+el("file").onchange=async()=>{try{const f=el("file").files[0];if(!f)return;if(f.size>80*1024*1024)throw Error("Filen er over 80 MB; del i mindre perioder.");raw=await f.text();data=parseCSV(raw);if(!data.days.length)throw Error("Ingen komplette økter. Kontroller kolonner og tidsstempel.");const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));signature=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("");el("status").textContent=data.days.length+" komplette økter · "+data.rejected.length+" avvist · "+data.days[0].date+" til "+data.days.at(-1).date+" · VIX dekning "+Math.round(100*data.days.flatMap(x=>x.bs).filter(x=>x.vix!==null).length/data.days.flatMap(x=>x.bs).length)+" %. Datasignatur "+signature.slice(0,12);el("run").disabled=false;results=[];el("result").innerHTML="Data validert – kjør test.";el("export").disabled=el("save").disabled=true;el("chart").hidden=true;el("trades").textContent="Kjør test først.";el("skips").textContent="";}catch(e){el("run").disabled=true;el("status").textContent=e.message;}};
+RULES.forEach(r=>el("rule").append(new Option(r.name,r.id)));
+el("run").onclick=()=>{if(!data)return;results=RULES.map(r=>run(data.days,r));savedPart=el("cut").value;render();el("export").disabled=el("save").disabled=false;};
+el("part").onchange=()=>{if(results.length)render();};el("rule").onchange=()=>{if(results.length)renderLogs();};
+function render(){const cut=savedPart,part=el("part").value,ms=results.map(r=>metrics(r,cut,part));const rows=ms.map((x,i)=>[results[i].rule.name,x.days,x.n,x.long,x.short,x.skip,fmt(x.net),fmt(x.bm),fmt(x.win),fmt(x.expect),nfmt(x.pf),fmt(x.dd),fmt(x.winAvg),fmt(x.lossAvg)]);el("result").className="scroll";el("result").innerHTML=tbl(["Variant","Økter","Handler","Long","Short","Avvisn.","Netto","SPY","Treff","Forventn./handel","Profit factor","Maks DD","Snitt gevinst","Snitt tap"],rows)+"<p class='muted'>Holdout-grense: "+safe(cut)+". Avvisn. inkluderer avviste signaler og økter uten signal. Varianter med manglende data kan ha færre handler og netto 0 % fordi de avstår; ikke evidens for bedre avkastning. Ingen konklusjon før datadekning og utvalg er tilstrekkelig.</p>";plot(ms);renderLogs();}
+function renderLogs(){const r=results.find(x=>x.rule.id===el("rule").value);if(!r)return;const part=el("part").value,sel=x=>part==="all"||part==="train"&&x.date<savedPart||part==="test"&&x.date>=savedPart;const ts=r.trades.filter(sel);el("trades").innerHTML=ts.length?tbl(["Dato","Retning","Signal","Inngang","Utgang","Pris inn","Pris ut","Netto","R","RVOL","VIX","Utgangsgrunn"],ts.slice(-500).map(t=>[t.date,t.dir,t.signal,t.entry,t.exit,money(t.p),money(t.price),fmt(t.ret),nfmt(t.r),nfmt(t.rvol),nfmt(t.vix),t.reason])):"Ingen handler i valgt periode.";el("skips").innerHTML=tbl(["Dato","Tid","Grunn"],r.skips.filter(sel).slice(-500).map(x=>[x.date,x.time,x.reason]));}
+const colors=["#69b5ff","#76d9bc","#ffd58f","#f894d2","#b6a5ff","#fb9078"];
+function plot(ms){const c=el("chart");c.hidden=false;const width=Math.max(300,c.clientWidth),height=c.clientHeight||280;c.width=width*devicePixelRatio;c.height=height*devicePixelRatio;const g=c.getContext("2d");g.scale(devicePixelRatio,devicePixelRatio);g.font="12px system-ui";const all=ms.flatMap(x=>x.curve.map(d=>d.eq)).concat(1),low=Math.min(...all),high=Math.max(...all),min=low===high?low-.01:low,max=low===high?high+.01:high,pad=45;for(let i=0;i<5;i++){let y=14+(height-40)*i/4;g.strokeStyle="#334154";g.beginPath();g.moveTo(pad,y);g.lineTo(width-8,y);g.stroke();g.fillStyle="#a9b9cc";g.fillText(((max-(max-min)*i/4-1)*100).toFixed(1)+"%",0,y+4);}ms.forEach((m,i)=>{g.strokeStyle=colors[i];g.lineWidth=2;g.beginPath();m.curve.forEach((d,j)=>{let x=pad+(width-pad-8)*j/Math.max(1,m.curve.length-1),y=14+(max-d.eq)/(max-min)*(height-40);j?g.lineTo(x,y):g.moveTo(x,y);});g.stroke();});el("legend").textContent=RULES.map((r,i)=>"● "+r.name).join("   ");}
+function payload(){return {schema:"utsyn-intraday-1.0",runAt:new Date().toISOString(),signature,holdout:savedPart,part:el("part").value,first:data.days[0].date,last:data.days.at(-1).date,rejected:data.rejected,results:results.map(r=>({...r,metrics:metrics(r,savedPart,el("part").value)}))};}
+el("export").onclick=()=>download("utsyn-intraday-results.json",payload());const key="utsyn-intraday-journal-v1";
+function journal(){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return []}}
+function showJournal(){const j=journal();el("journal").innerHTML=j.length?tbl(["Kjørt","Data (SHA)","Holdout","Periode","Økter"],j.map(r=>[r.time,r.signature.slice(0,12),r.holdout,r.part,r.days])):"Ingen lagrede kjøringer.";}
+el("save").onclick=()=>{let p=payload(),j=journal();if(j.some(x=>x.signature===signature&&x.holdout===savedPart&&x.part===p.part)){el("status").textContent="Denne kjøringen er allerede i journalen.";return;}j.unshift({time:p.runAt,signature,holdout:savedPart,part:p.part,days:data.days.length,summary:p.results.map(r=>({id:r.rule.id,...r.metrics,curve:undefined}))});try{localStorage.setItem(key,JSON.stringify(j));showJournal();el("status").textContent="Kjøring lagret lokalt.";}catch(e){el("status").textContent="Lokal journal full. Eksporter resultatet.";}};el("journalExport").onclick=()=>download("utsyn-intraday-journal.json",journal());showJournal();
+function summaryView(p,local){if(p.schema!=="utsyn-intraday-1.0"||!Array.isArray(p.results)||!p.signature)throw Error("Ugyldig resultatsammendrag");let rows=p.results.map(r=>{let x=r.metrics;if(!x||typeof x.n!=="number")throw Error("Mangler målinger");return [r.rule?.name||r.id,x.days,x.n,x.long??"–",x.short??"–",fmt(x.net),fmt(x.bm),fmt(x.win),fmt(x.expect),fmt(x.dd)]});el("summary").innerHTML=tbl(["Variant","Økter","Handler","Long","Short","Netto","SPY","Treff","Forventn.","DD"],rows);el("published").textContent=(local?"Lokalt importert, ikke uavhengig verifisert: ":"Publisert forskningssammendrag: ")+String(p.first)+" til "+String(p.last)+" · "+String(p.part)+" · holdout "+String(p.holdout)+" · signatur "+String(p.signature).slice(0,12)+(p.source?" · Kilde "+String(p.source):"");}
+el("summaryFile").onchange=async()=>{try{const f=el("summaryFile").files[0];if(f&&f.size<100*1024*1024)summaryView(JSON.parse(await f.text()),true)}catch(e){el("published").textContent=e.message;}};fetch("./summary.json",{cache:"no-store"}).then(r=>{if(r.ok)return r.json();}).then(p=>{if(p)summaryView(p,false)}).catch(()=>{});
+</script></html>
