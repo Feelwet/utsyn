@@ -1,0 +1,360 @@
+{
+  "schema": "quant-proxy-1.0",
+  "source": "Tardis.dev free first-day samples",
+  "days": [
+    "20261101",
+    "20261201"
+  ],
+  "metrics": [
+    {
+      "day": "20261101",
+      "coin": "BTC",
+      "strategy": "A",
+      "trades": 3294,
+      "signals": 3396,
+      "eligible": 5740,
+      "unresolved": 21,
+      "rejected": 81,
+      "returnPct": -14.572094,
+      "netUsd": -145.720943,
+      "grossUsd": 2.509299,
+      "turnoverUsd": 329400.5368,
+      "winPct": 0.0304,
+      "profitFactor": 7e-05,
+      "realizedDDPct": 14.57209,
+      "netEdgeBps": -4.423822,
+      "extra2bpsReturnPct": -21.160105
+    },
+    {
+      "day": "20261101",
+      "coin": "BTC",
+      "strategy": "B",
+      "trades": 3,
+      "signals": 4,
+      "eligible": 5740,
+      "unresolved": 0,
+      "rejected": 1,
+      "returnPct": -0.012728,
+      "netUsd": -0.127276,
+      "grossUsd": 0.007727,
+      "turnoverUsd": 300.0077,
+      "winPct": 0.0,
+      "profitFactor": 0.0,
+      "realizedDDPct": 0.01273,
+      "netEdgeBps": -4.242429,
+      "extra2bpsReturnPct": -0.018728
+    },
+    {
+      "day": "20261101",
+      "coin": "BTC",
+      "strategy": "C",
+      "trades": 113,
+      "signals": 4347,
+      "eligible": 5740,
+      "unresolved": 2,
+      "rejected": 4232,
+      "returnPct": -0.40661,
+      "netUsd": -4.0661,
+      "grossUsd": -0.67609,
+      "turnoverUsd": 11300.0219,
+      "winPct": 0.0,
+      "profitFactor": 0.0,
+      "realizedDDPct": 0.40661,
+      "netEdgeBps": -3.598312,
+      "extra2bpsReturnPct": -0.63261
+    },
+    {
+      "day": "20261101",
+      "coin": "ETH",
+      "strategy": "A",
+      "trades": 2041,
+      "signals": 2142,
+      "eligible": 5730,
+      "unresolved": 12,
+      "rejected": 89,
+      "returnPct": -9.218975,
+      "netUsd": -92.189749,
+      "grossUsd": -0.345071,
+      "turnoverUsd": 204099.2841,
+      "winPct": 0.147,
+      "profitFactor": 0.00036,
+      "realizedDDPct": 9.21897,
+      "netEdgeBps": -4.516907,
+      "extra2bpsReturnPct": -13.300961
+    },
+    {
+      "day": "20261101",
+      "coin": "ETH",
+      "strategy": "B",
+      "trades": 21,
+      "signals": 21,
+      "eligible": 5730,
+      "unresolved": 0,
+      "rejected": 0,
+      "returnPct": -0.082287,
+      "netUsd": -0.822865,
+      "grossUsd": 0.122054,
+      "turnoverUsd": 2099.8208,
+      "winPct": 9.5238,
+      "profitFactor": 0.02225,
+      "realizedDDPct": 0.08229,
+      "netEdgeBps": -3.91874,
+      "extra2bpsReturnPct": -0.124283
+    },
+    {
+      "day": "20261101",
+      "coin": "ETH",
+      "strategy": "C",
+      "trades": 97,
+      "signals": 3476,
+      "eligible": 5730,
+      "unresolved": 0,
+      "rejected": 3379,
+      "returnPct": -0.386928,
+      "netUsd": -3.869283,
+      "grossUsd": -0.959467,
+      "turnoverUsd": 9699.5922,
+      "winPct": 0.0,
+      "profitFactor": 0.0,
+      "realizedDDPct": 0.38693,
+      "netEdgeBps": -3.989119,
+      "extra2bpsReturnPct": -0.58092
+    },
+    {
+      "day": "20261201",
+      "coin": "BTC",
+      "strategy": "A",
+      "trades": 3522,
+      "signals": 3721,
+      "eligible": 5740,
+      "unresolved": 67,
+      "rejected": 132,
+      "returnPct": -15.369157,
+      "netUsd": -153.691571,
+      "grossUsd": 4.798559,
+      "turnoverUsd": 352200.2891,
+      "winPct": 0.9086,
+      "profitFactor": 0.0049,
+      "realizedDDPct": 15.36916,
+      "netEdgeBps": -4.363755,
+      "extra2bpsReturnPct": -22.413163
+    },
+    {
+      "day": "20261201",
+      "coin": "BTC",
+      "strategy": "B",
+      "trades": 99,
+      "signals": 111,
+      "eligible": 5740,
+      "unresolved": 2,
+      "rejected": 10,
+      "returnPct": -0.418783,
+      "netUsd": -4.187833,
+      "grossUsd": 0.266947,
+      "turnoverUsd": 9899.5113,
+      "winPct": 6.0606,
+      "profitFactor": 0.07239,
+      "realizedDDPct": 0.41878,
+      "netEdgeBps": -4.230343,
+      "extra2bpsReturnPct": -0.616774
+    },
+    {
+      "day": "20261201",
+      "coin": "BTC",
+      "strategy": "C",
+      "trades": 840,
+      "signals": 4611,
+      "eligible": 5740,
+      "unresolved": 21,
+      "rejected": 3750,
+      "returnPct": -3.195524,
+      "netUsd": -31.955241,
+      "grossUsd": -6.754837,
+      "turnoverUsd": 84000.8968,
+      "winPct": 1.5476,
+      "profitFactor": 0.01021,
+      "realizedDDPct": 3.19552,
+      "netEdgeBps": -3.804155,
+      "extra2bpsReturnPct": -4.875542
+    },
+    {
+      "day": "20261201",
+      "coin": "ETH",
+      "strategy": "A",
+      "trades": 1906,
+      "signals": 2032,
+      "eligible": 5740,
+      "unresolved": 26,
+      "rejected": 100,
+      "returnPct": -8.82592,
+      "netUsd": -88.259195,
+      "grossUsd": -2.488731,
+      "turnoverUsd": 190601.0327,
+      "winPct": 1.4166,
+      "profitFactor": 0.00652,
+      "realizedDDPct": 8.82592,
+      "netEdgeBps": -4.630573,
+      "extra2bpsReturnPct": -12.63794
+    },
+    {
+      "day": "20261201",
+      "coin": "ETH",
+      "strategy": "B",
+      "trades": 137,
+      "signals": 160,
+      "eligible": 5740,
+      "unresolved": 2,
+      "rejected": 21,
+      "returnPct": -0.577674,
+      "netUsd": -5.776736,
+      "grossUsd": 0.388,
+      "turnoverUsd": 13699.4134,
+      "winPct": 4.3796,
+      "profitFactor": 0.06082,
+      "realizedDDPct": 0.57767,
+      "netEdgeBps": -4.216777,
+      "extra2bpsReturnPct": -0.851662
+    },
+    {
+      "day": "20261201",
+      "coin": "ETH",
+      "strategy": "C",
+      "trades": 376,
+      "signals": 3461,
+      "eligible": 5740,
+      "unresolved": 9,
+      "rejected": 3076,
+      "returnPct": -1.667646,
+      "netUsd": -16.676459,
+      "grossUsd": -5.396362,
+      "turnoverUsd": 37600.2146,
+      "winPct": 2.3936,
+      "profitFactor": 0.00689,
+      "realizedDDPct": 1.66765,
+      "netEdgeBps": -4.435203,
+      "extra2bpsReturnPct": -2.41965
+    }
+  ],
+  "coverage": [
+    {
+      "day": "20261101",
+      "coin": "BTC",
+      "bookRows": 147340,
+      "referenceRows": 1439837,
+      "tradeRows": 163640,
+      "bookCoveragePct": 99.867,
+      "referenceCoveragePct": 99.999,
+      "files": [
+        {
+          "file": "20261101-BTC-hyperliquid-book_snapshot_5.gz",
+          "sha256": "c18d6e3535f6bf1de1610904eddacbff7ecb0e6307c716d4d12b60b9a0bdcff6"
+        },
+        {
+          "file": "20261101-BTC-binance-futures-quotes.gz",
+          "sha256": "d06e2c9e412b2de4b38c1880a515a7cf85a9aea4c02966fa5f900762e155788b"
+        },
+        {
+          "file": "20261101-BTC-hyperliquid-trades.gz",
+          "sha256": "1efd9636d444e5887012255657b019e4ce8ada70bdb124a0675f6c906f6b7259"
+        }
+      ]
+    },
+    {
+      "day": "20261101",
+      "coin": "ETH",
+      "bookRows": 146891,
+      "referenceRows": 1542508,
+      "tradeRows": 106451,
+      "bookCoveragePct": 99.814,
+      "referenceCoveragePct": 99.999,
+      "files": [
+        {
+          "file": "20261101-ETH-hyperliquid-book_snapshot_5.gz",
+          "sha256": "901148ccd5a55f7e5805dccd422b13bf61563d661129c53acdd5b26b38ea1378"
+        },
+        {
+          "file": "20261101-ETH-binance-futures-quotes.gz",
+          "sha256": "798bbed224a71fef1e4ece89d2c5255d6cd0526efd43c01d1f55b3b4a26cec7b"
+        },
+        {
+          "file": "20261101-ETH-hyperliquid-trades.gz",
+          "sha256": "24ba6cbf724d2ba2bc269e81f1266f03b92e773093c9b2db17a920a1d421f32d"
+        }
+      ]
+    },
+    {
+      "day": "20261201",
+      "coin": "BTC",
+      "bookRows": 158711,
+      "referenceRows": 2418973,
+      "tradeRows": 435762,
+      "bookCoveragePct": 99.995,
+      "referenceCoveragePct": 99.999,
+      "files": [
+        {
+          "file": "20261201-BTC-hyperliquid-book_snapshot_5.gz",
+          "sha256": "89447d65356c01477cddff689abd69e1ecc56e55449d70a35b36471ae730436e"
+        },
+        {
+          "file": "20261201-BTC-binance-futures-quotes.gz",
+          "sha256": "9daa8ca446b88f44c0abc7483c318b505c5aa33217b64386e339b27bebb62d93"
+        },
+        {
+          "file": "20261201-BTC-hyperliquid-trades.gz",
+          "sha256": "a26bfd6d730012cb70bad3a8b446e3739ef8111c2dff8d3e7472e10f8bec1e86"
+        }
+      ]
+    },
+    {
+      "day": "20261201",
+      "coin": "ETH",
+      "bookRows": 159230,
+      "referenceRows": 2406457,
+      "tradeRows": 156319,
+      "bookCoveragePct": 99.991,
+      "referenceCoveragePct": 99.998,
+      "files": [
+        {
+          "file": "20261201-ETH-hyperliquid-book_snapshot_5.gz",
+          "sha256": "fbd5ae1912c8e8099f894d3796de99dcd92c07cb7bc4f8b156f4139d611d9f47"
+        },
+        {
+          "file": "20261201-ETH-binance-futures-quotes.gz",
+          "sha256": "e7ce594cd4ff332aa5194ee89986435db802097735bd2b76a36bf0baa57eb246"
+        },
+        {
+          "file": "20261201-ETH-hyperliquid-trades.gz",
+          "sha256": "bc9b7f1f52dc0d957f4cb10457f7639e911022d2de2d0c77523317bec6c80b42"
+        }
+      ]
+    }
+  ],
+  "monte": {
+    "version": "v0.18.0",
+    "commit": "7807471eef12e8c040a4ef620054d2814be3a8e5",
+    "instrument": "KURU2.MONUSDC",
+    "date": "2026-12-04",
+    "train": "14:45\u201315:00 UTC",
+    "test": "15:00\u201315:15 UTC",
+    "trainRows": 2412,
+    "r2Train": 0.4555,
+    "rows": [
+      {
+        "name": "baseline",
+        "pnlUsd": -1.264248972899395,
+        "maxDrawdownUsd": 4.080422027685387,
+        "fills": 27,
+        "endPositionMON": -43417.20193305148,
+        "endMark": 0.008225
+      },
+      {
+        "name": "fitted",
+        "pnlUsd": 6.461883659039927,
+        "maxDrawdownUsd": 4.416833876447868,
+        "fills": 36,
+        "endPositionMON": 104909.33623116027,
+        "endMark": 0.008225
+      }
+    ]
+  }
+}
