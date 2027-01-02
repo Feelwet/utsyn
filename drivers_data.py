@@ -1,10 +1,25 @@
 """Fetch only openly reusable official series, never licensed Baltic data."""
 import csv, datetime, io, json, math, urllib.request, concurrent.futures, subprocess
 from pathlib import Path
-SERIES={'BRENT':'DCOILBRENTEU','HH':'DHHNGSP','USDNOK':'DEXNOUS','US10Y':'DGS10','NOKRATE':'NOKRATE'}
+SERIES={'BRENT':'DCOILBRENTEU','HH':'DHHNGSP','USDNOK':'DEXNOUS','US10Y':'DGS10','NOKRATE':'NOKRATE','SEA_PPI':'PCU4831114831115','SALMON':'SALMON'}
 def load_one(item):
     code,code2=item
     try:
+        if code=='SALMON':
+            url='https://data.ssb.no/api/v0/no/table/03024'
+            with urllib.request.urlopen(url,timeout=20) as f: meta=json.load(f)
+            weeks=[x for x in next(v for v in meta['variables'] if v['code']=='Tid')['values'] if x[:4]>='2024']
+            query={'query':[{'code':'VareGrupper2','selection':{'filter':'item','values':['01']}},{'code':'ContentsCode','selection':{'filter':'item','values':['Kilopris']}},{'code':'Tid','selection':{'filter':'item','values':weeks}}],'response':{'format':'json-stat2'}}
+            req=urllib.request.Request(url,data=json.dumps(query).encode(),headers={'Content-Type':'application/json'},method='POST')
+            with urllib.request.urlopen(req,timeout=20) as f: result=json.load(f)
+            assert result['id']==['VareGrupper2','ContentsCode','Tid'] and result['size'][:2]==[1,1]
+            points=[]
+            for week,i in result['dimension']['Tid']['category']['index'].items():
+                if result['value'][i] is not None:
+                    dt=datetime.date.fromisocalendar(int(week[:4]),int(week[-2:]),7)
+                    points.append([dt.isoformat(),float(result['value'][i])])
+            assert len(points)>20
+            return code,{'points':sorted(points),'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
         if code=='NOKRATE':
             url='https://data.norges-bank.no/api/data/IR/B.KPRA.SD.R?format=csv&startPeriod=2024-01-01&locale=en'
             delim=';'; date_key='TIME_PERIOD'; value_key='OBS_VALUE'
