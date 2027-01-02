@@ -8,6 +8,7 @@ import shutil
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from drivers_data import build as build_drivers
 
 BASE = "https://utsyn-nyheter-kf.chummypepper32.chatgpt.site"
 OUT = Path("public")
@@ -86,6 +87,13 @@ def main():
     shutil.copyfile('quant.html', quant / 'index.html')
     shutil.copyfile('quant-summary.json', quant / 'summary.json')
     shutil.copyfile('quant-forward.json', quant / 'forward.json')
+    drivers = OUT / 'drivers'
+    drivers.mkdir(exist_ok=True)
+    for src, dst in [('drivers.html','index.html'),('drivers.css','drivers.css'),('drivers.js','drivers.js'),('drivers-catalog.json','catalog.json')]:
+        shutil.copyfile(src, drivers / dst)
+    build_drivers(drivers / 'series.json')
+    shutil.copyfile('drivers-link.js', OUT / 'drivers-link.js')
+    html = html.replace('</head>', '<script defer src="./drivers-link.js"></script></head>', 1)
     (OUT / "index.html").write_text(html, encoding="utf-8")
     (OUT / ".nojekyll").touch()
     (OUT / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
